@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Le Chapitre — Café & Librairie</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #f5f0e8;
+      --parchment: #ede5d4;
+      --ink: #1a1610;
+      --espresso: #2c1a0e;
+      --caramel: #b07d3e;
+      --rust: #8b3a2a;
+      --sage: #6b7c5e;
+      --gold: #c9a84c;
+      --muted: #8a7d6b;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      background-color: var(--cream);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE TEXTURE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ── NAVIGATION ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 4rem;
+      background: rgba(245, 240, 232, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(176, 125, 62, 0.2);
+    }
+
+    .nav-logo {
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--espresso);
+    }
+    .nav-logo span { color: var(--caramel); font-style: italic; }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--muted);
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--caramel); }
+
+    .nav-cta {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.6rem 1.4rem;
+      background: var(--espresso);
+      color: var(--cream);
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .nav-cta:hover { background: var(--caramel); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding-top: 80px;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 6rem 4rem 6rem 6rem;
+      position: relative;
+    }
+
+    .hero-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--caramel);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.2s;
+    }
+
+    .hero-title {
+      font-size: clamp(4rem, 7vw, 7rem);
+      font-weight: 300;
+      line-height: 1.0;
+      color: var(--espresso);
+      margin-bottom: 1rem;
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards 0.4s;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--caramel);
+    }
+
+    .hero-subtitle {
+      font-size: 1.25rem;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 420px;
+      margin-bottom: 3rem;
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards 0.6s;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards 0.8s;
+    }
+
+    .btn-primary {
+      padding: 0.9rem 2.2rem;
+      background: var(--espresso);
+      color: var(--cream);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary:hover { background: var(--caramel); transform: translateY(-2px); }
+
+    .btn-ghost {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--espresso);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--caramel);
+      padding-bottom: 2px;
+      transition: color 0.3s;
+    }
+    .btn-ghost:hover { color: var(--caramel); }
+
+    .hero-badge {
+      margin-top: 4rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards 1s;
+    }
+    .badge-line { width: 40px; height: 1px; background: var(--caramel); }
+    .badge-text {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ── HERO RIGHT (illustration) ── */
+    .hero-right {
+      position: relative;
+      overflow: hidden;
+      background: var(--parchment);
+      opacity: 0;
+      animation: fadeIn 1.2s ease forwards 0.3s;
+    }
+
+    .hero-right::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 30% 60%, rgba(176,125,62,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(139,58,42,0.08) 0%, transparent 50%);
+    }
+
+    .hero-illustration {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 4rem;
+    }
+
+    .shelf {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .book {
+      border-radius: 2px 4px 4px 2px;
+      transition: transform 0.3s;
+      cursor: default;
+      position: relative;
+    }
+    .book:hover { transform: translateY(-12px); }
+
+    .shelf-line {
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--caramel), transparent);
+      opacity: 0.5;
+      margin: 0.2rem 0 1rem;
+    }
+
+    .coffee-card {
+      position: absolute;
+      bottom: 3rem;
+      right: 3rem;
+      background: var(--espresso);
+      color: var(--cream);
+      padding: 1.5rem 2rem;
+      width: 200px;
+    }
+    .coffee-card-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--caramel);
+      margin-bottom: 0.5rem;
+    }
+    .coffee-card-title { font-size: 1.3rem; font-weight: 300; margin-bottom: 0.3rem; }
+    .coffee-card-sub { font-size: 0.85rem; color: var(--muted); font-style: italic; }
+
+    /* ── TICKER ── */
+    .ticker-wrap {
+      background: var(--espresso);
+      color: var(--cream);
+      padding: 0.8rem 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .ticker-inner {
+      display: inline-flex;
+      gap: 0;
+      animation: ticker 30s linear infinite;
+    }
+    .ticker-item {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0 3rem;
+    }
+    .ticker-dot { color: var(--caramel); }
+
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ── SECTION: À PROPOS ── */
+    .section { padding: 7rem 6rem; }
+    .section-sm { padding: 5rem 6rem; }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--caramel);
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--caramel);
+      opacity: 0.3;
+    }
+
+    .about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+    }
+
+    .about-text h2 {
+      font-size: clamp(2.5rem, 4vw, 4rem);
+      font-weight: 300;
+      line-height: 1.15;
+      color: var(--espresso);
+      margin-bottom: 2rem;
+    }
+    .about-text h2 em { color: var(--caramel); font-style: italic; }
+
+    .about-text p {
+      font-size: 1.1rem;
+      line-height: 1.9;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .about-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+    .stat-item {}
+    .stat-number {
+      font-size: 3rem;
+      font-weight: 300;
+      color: var(--espresso);
+      line-height: 1;
+    }
+    .stat-unit { font-size: 1.5rem; color: var(--caramel); font-style: italic; }
+    .stat-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.4rem;
+    }
+
+    .about-visual {
+      position: relative;
+    }
+
+    .about-img-box {
+      width: 100%;
+      aspect-ratio: 3/4;
+      background: var(--parchment);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-img-inner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 3rem;
+    }
+
+    /* SVG cafe illustration */
+    .cafe-svg-wrap { width: 80%; max-width: 280px; }
+
+    .about-quote {
+      position: absolute;
+      bottom: -2rem;
+      left: -2.5rem;
+      background: var(--espresso);
+      color: var(--cream);
+      padding: 2rem 2.5rem;
+      max-width: 300px;
+    }
+    .about-quote blockquote {
+      font-size: 1.05rem;
+      font-style: italic;
+      line-height: 1.6;
+      font-weight: 300;
+    }
+    .about-quote cite {
+      display: block;
+      margin-top: 0.8rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--caramel);
+      font-style: normal;
+    }
+
+    /* ── MENU ── */
+    .menu-section {
+      background: var(--parchment);
+      padding: 7rem 6rem;
+    }
+
+    .menu-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 4rem;
+    }
+    .menu-header h2 {
+      font-size: clamp(2.5rem, 4vw, 4rem);
+      font-weight: 300;
+      color: var(--espresso);
+    }
+    .menu-header h2 em { color: var(--caramel); font-style: italic; }
+
+    .menu-tabs {
+      display: flex;
+      gap: 0;
+    }
+    .tab {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.6rem 1.2rem;
+      border: 1px solid var(--caramel);
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.2s;
+      margin-left: -1px;
+    }
+    .tab.active, .tab:hover {
+      background: var(--espresso);
+      color: var(--cream);
+      border-color: var(--espresso);
+      z-index: 1;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5px;
+      background: rgba(176,125,62,0.2);
+    }
+
+    .menu-item {
+      background: var(--cream);
+      padding: 2rem 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      transition: background 0.2s;
+    }
+    .menu-item:hover { background: var(--espresso); }
+    .menu-item:hover .menu-item-name,
+    .menu-item:hover .menu-item-desc,
+    .menu-item:hover .menu-item-price { color: var(--cream); }
+
+    .menu-item-name {
+      font-size: 1.2rem;
+      font-weight: 400;
+      color: var(--espresso);
+      margin-bottom: 0.3rem;
+      transition: color 0.2s;
+    }
+    .menu-item-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-style: italic;
+      transition: color 0.2s;
+    }
+    .menu-item-price {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--caramel);
+      white-space: nowrap;
+      margin-left: 1rem;
+      transition: color 0.2s;
+    }
+
+    /* ── EVENTS ── */
+    .events-section { padding: 7rem 6rem; }
+
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .event-card {
+      border-top: 2px solid var(--caramel);
+      padding-top: 1.5rem;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+    .event-card:hover { transform: translateY(-6px); }
+
+    .event-date {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--caramel);
+      margin-bottom: 0.8rem;
+    }
+    .event-title {
+      font-size: 1.4rem;
+      font-weight: 300;
+      color: var(--espresso);
+      line-height: 1.3;
+      margin-bottom: 0.6rem;
+    }
+    .event-desc {
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-style: italic;
+      line-height: 1.6;
+      margin-bottom: 1.2rem;
+    }
+    .event-tag {
+      display: inline-block;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid currentColor;
+    }
+    .tag-lecture { color: var(--sage); }
+    .tag-atelier { color: var(--rust); }
+    .tag-musique { color: var(--caramel); }
+
+    /* ── NEWSLETTER ── */
+    .newsletter {
+      background: var(--espresso);
+      padding: 6rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+    }
+
+    .newsletter-text h2 {
+      font-size: clamp(2rem, 3.5vw, 3.5rem);
+      font-weight: 300;
+      color: var(--cream);
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+    .newsletter-text h2 em { color: var(--gold); font-style: italic; }
+    .newsletter-text p {
+      font-size: 1.05rem;
+      color: rgba(245,240,232,0.6);
+      line-height: 1.8;
+    }
+
+    .newsletter-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .newsletter-input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(245,240,232,0.3);
+      padding: 0.8rem 0;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem;
+      color: var(--cream);
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    .newsletter-input::placeholder { color: rgba(245,240,232,0.35); }
+    .newsletter-input:focus { border-bottom-color: var(--gold); }
+
+    .newsletter-submit {
+      margin-top: 0.5rem;
+      padding: 1rem 2rem;
+      background: var(--gold);
+      color: var(--espresso);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      align-self: flex-start;
+      transition: all 0.3s;
+    }
+    .newsletter-submit:hover {
+      background: var(--cream);
+      transform: translateY(-2px);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--ink);
+      padding: 4rem 6rem;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem;
+    }
+
+    .footer-brand h3 {
+      font-size: 1.8rem;
+      font-weight: 300;
+      color: var(--cream);
+      margin-bottom: 0.8rem;
+    }
+    .footer-brand h3 span { color: var(--caramel); font-style: italic; }
+    .footer-brand p {
+      font-size: 0.95rem;
+      color: rgba(245,240,232,0.4);
+      line-height: 1.7;
+      font-style: italic;
+    }
+
+    .footer-col h4 {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--caramel);
+      margin-bottom: 1.2rem;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col li { margin-bottom: 0.6rem; }
+    .footer-col a {
+      font-size: 0.95rem;
+      color: rgba(245,240,232,0.5);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-col a:hover { color: var(--cream); }
+
+    .footer-bottom {
+      background: var(--ink);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 1.5rem 6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-bottom p {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      color: rgba(245,240,232,0.25);
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Le <span>Chapitre</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">L'histoire</a></li>
+    <li><a href="#menu">La carte</a></li>
+    <li><a href="#events">Événements</a></li>
+    <li><a href="#contact">Nous trouver</a></li>
+  </ul>
+  <button class="nav-cta">Réserver</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">☕ Paris, Marais · Depuis 2011</p>
+    <h1 class="hero-title">Où les<br>livres<br><em>prennent</em><br>vie.</h1>
+    <p class="hero-subtitle">Un refuge au cœur du Marais — café de spécialité, librairie indépendante, et une âme que vous ne trouverez nulle part ailleurs.</p>
+    <div class="hero-actions">
+      <a href="#menu" class="btn-primary">Découvrir la carte</a>
+      <a href="#events" class="btn-ghost">Nos événements →</a>
+    </div>
+    <div class="hero-badge">
+      <div class="badge-line"></div>
+      <span class="badge-text">Lun–Dim · 8h–21h</span>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-illustration">
+
+      <!-- Bookshelf SVG -->
+      <div class="shelf" style="margin-top: 2rem;">
+        <!-- Books row 1 -->
+        <div class="book" style="width:22px;height:130px;background:#8b3a2a;"></div>
+        <div class="book" style="width:18px;height:110px;background:#6b7c5e;"></div>
+        <div class="book" style="width:26px;height:140px;background:#2c1a0e;"></div>
+        <div class="book" style="width:16px;height:105px;background:#b07d3e;"></div>
+        <div class="book" style="width:20px;height:120px;background:#8b3a2a;opacity:0.7"></div>
+        <div class="book" style="width:28px;height:145px;background:#6b7c5e;opacity:0.8"></div>
+        <div class="book" style="width:14px;height:95px;background:#c9a84c;"></div>
+        <div class="book" style="width:22px;height:130px;background:#2c1a0e;opacity:0.8"></div>
+        <div class="book" style="width:18px;height:115px;background:#8b3a2a;opacity:0.9"></div>
+        <div class="book" style="width:24px;height:138px;background:#b07d3e;opacity:0.8"></div>
+        <div class="book" style="width:16px;height:100px;background:#6b7c5e;"></div>
+        <div class="book" style="width:20px;height:125px;background:#2c1a0e;"></div>
+      </div>
+      <div class="shelf-line"></div>
+
+      <div class="shelf">
+        <!-- Books row 2 -->
+        <div class="book" style="width:20px;height:120px;background:#6b7c5e;opacity:0.7"></div>
+        <div class="book" style="width:24px;height:132px;background:#8b3a2a;opacity:0.8"></div>
+        <div class="book" style="width:16px;height:98px;background:#b07d3e;"></div>
+        <div class="book" style="width:28px;height:148px;background:#2c1a0e;"></div>
+        <div class="book" style="width:18px;height:108px;background:#c9a84c;opacity:0.7"></div>
+        <div class="book" style="width:22px;height:128px;background:#8b3a2a;opacity:0.9"></div>
+        <div class="book" style="width:26px;height:140px;background:#6b7c5e;opacity:0.8"></div>
+        <div class="book" style="width:14px;height:90px;background:#b07d3e;opacity:0.7"></div>
+        <div class="book" style="width:20px;height:122px;background:#2c1a0e;opacity:0.7"></div>
+        <div class="book" style="width:18px;height:112px;background:#8b3a2a;"></div>
+        <div class="book" style="width:24px;height:135px;background:#6b7c5e;opacity:0.9"></div>
+        <div class="book" style="width:16px;height:102px;background:#c9a84c;opacity:0.8"></div>
+      </div>
+      <div class="shelf-line"></div>
+
+      <!-- Coffee cup SVG -->
+      <svg width="90" height="90" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-top:1rem;opacity:0.9">
+        <ellipse cx="40" cy="62" rx="26" ry="5" fill="#2c1a0e" opacity="0.12"/>
+        <path d="M18 35h44l-6 24H24L18 35z" fill="#2c1a0e"/>
+        <path d="M62 40h6a8 8 0 010 16h-6" stroke="#b07d3e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <rect x="12" y="59" width="56" height="4" rx="2" fill="#1a1610"/>
+        <path d="M34 28c0-4 4-4 4-8" stroke="#8b3a2a" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <path d="M42 26c0-3 3-3 3-6" stroke="#8b3a2a" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <ellipse cx="40" cy="44" rx="14" ry="4" fill="#b07d3e" opacity="0.35"/>
+      </svg>
+    </div>
+
+    <div class="coffee-card">
+      <div class="coffee-card-label">Aujourd'hui</div>
+      <div class="coffee-card-title">Ristretto Éthiopien</div>
+      <div class="coffee-card-sub">Notes de bergamote & fruits rouges</div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-inner">
+    <span class="ticker-item">Café de spécialité <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Librairie indépendante <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Événements culturels <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Le Marais, Paris <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Terrasse ensoleillée <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Thés & infusions <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Club de lecture mensuel <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Wifi & coworking <span class="ticker-dot">✦</span></span>
+    <!-- duplicate for seamless loop -->
+    <span class="ticker-item">Café de spécialité <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Librairie indépendante <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Événements culturels <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Le Marais, Paris <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Terrasse ensoleillée <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Thés & infusions <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Club de lecture mensuel <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Wifi & coworking <span class="ticker-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+  <div class="about">
+    <div class="about-text reveal">
+      <div class="section-label">Notre histoire</div>
+      <h2>Un lieu né d'une <em>passion</em> partagée</h2>
+      <p>En 2011, deux amis — une torréfactrice et un libraire — ont uni leurs univers dans un appartement haussmannien transformé avec amour. L'idée était simple : créer un endroit où le café n'est pas une boisson mais une expérience, et où chaque livre attend patiemment le bon lecteur.</p>
+      <p>Aujourd'hui, Le Chapitre est bien plus qu'un café. C'est un quartier général pour les curieux, les rêveurs, les créatifs et tous ceux qui croient encore que les mots changent le monde.</p>
+      <div class="about-stats">
+        <div class="stat-item">
+          <div class="stat-number">12<span class="stat-unit">k+</span></div>
+          <div class="stat-label">Titres disponibles</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">6<span class="stat-unit">±</span></div>
+          <div class="stat-label">Cafés de spécialité</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">14<span class="stat-unit">ans</span></div>
+          <div class="stat-label">Au cœur du Marais</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">48<span class="stat-unit">☆</span></div>
+          <div class="stat-label">Événements / an</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-visual reveal" style="transition-delay:0.2s">
+      <div class="about-img-box">
+        <div class="about-img-inner">
+          <!-- Interior illustration SVG -->
+          <svg viewBox="0 0 320 420" xmlns="http://www.w3.org/2000/svg" width="100%">
+            <!-- Background wall -->
+            <rect width="320" height="420" fill="#ede5d4"/>
+            <!-- Window -->
+            <rect x="100" y="30" width="120" height="140" fill="#c9e0f0" rx="2"/>
+            <rect x="100" y="30" width="120" height="140" fill="none" stroke="#2c1a0e" stroke-width="3" rx="2"/>
+            <line x1="160" y1="30" x2="160" y2="170" stroke="#2c1a0e" stroke-width="2"/>
+            <line x1="100" y1="100" x2="220" y2="100" stroke="#2c1a0e" stroke-width="2"/>
+            <!-- Curtains -->
+            <path d="M100 30 Q85 90 90 170" stroke="#8b3a2a" stroke-width="12" fill="none" stroke-linecap="round" opacity="0.6"/>
+            <path d="M220 30 Q235 90 230 170" stroke="#8b3a2a" stroke-width="12" fill="none" stroke-linecap="round" opacity="0.6"/>
+            <!-- Floor -->
+            <rect x="0" y="320" width="320" height="100" fill="#b07d3e" opacity="0.25"/>
+            <!-- Bookshelf left -->
+            <rect x="10" y="170" width="70" height="150" fill="#2c1a0e" rx="2"/>
+            <rect x="14" y="174" width="62" height="20" fill="#8b3a2a"/>
+            <rect x="14" y="198" width="62" height="18" fill="#6b7c5e"/>
+            <rect x="14" y="220" width="62" height="22" fill="#b07d3e"/>
+            <rect x="14" y="246" width="62" height="17" fill="#8b3a2a" opacity="0.7"/>
+            <rect x="14" y="267" width="62" height="20" fill="#c9a84c" opacity="0.8"/>
+            <rect x="14" y="291" width="62" height="25" fill="#6b7c5e" opacity="0.7"/>
+            <!-- Table -->
+            <ellipse cx="195" cy="285" rx="70" ry="18" fill="#2c1a0e" opacity="0.85"/>
+            <rect x="170" y="285" width="12" height="50" fill="#1a1610"/>
+            <rect x="208" y="285" width="12" height="50" fill="#1a1610"/>
+            <!-- Coffee cup on table -->
+            <rect x="170" y="250" width="36" height="28" rx="3" fill="#1a1610"/>
+            <ellipse cx="188" cy="250" rx="18" ry="5" fill="#b07d3e" opacity="0.6"/>
+            <rect x="163" y="278" width="50" height="6" rx="3" fill="#1a1610"/>
+            <!-- Open book on table -->
+            <path d="M205 258 Q222 252 238 258 L238 275 Q222 270 205 275Z" fill="#f5f0e8"/>
+            <path d="M205 258 Q188 252 172 258 L172 275 Q188 270 205 275Z" fill="#f5f0e8" opacity="0.85"/>
+            <line x1="205" y1="258" x2="205" y2="275" stroke="#8a7d6b" stroke-width="1"/>
+            <!-- Chair -->
+            <rect x="120" y="290" width="60" height="8" rx="3" fill="#8b3a2a"/>
+            <rect x="120" y="240" width="8" height="60" rx="2" fill="#8b3a2a"/>
+            <rect x="172" y="240" width="8" height="60" rx="2" fill="#8b3a2a"/>
+            <rect x="126" y="240" width="48" height="10" rx="2" fill="#8b3a2a" opacity="0.8"/>
+            <!-- Plant -->
+            <rect x="260" y="280" width="16" height="40" rx="2" fill="#6b7c5e" opacity="0.6"/>
+            <ellipse cx="268" cy="280" rx="22" ry="30" fill="#6b7c5e" opacity="0.7"/>
+            <ellipse cx="255" cy="270" rx="15" ry="22" fill="#6b7c5e" opacity="0.6"/>
+            <ellipse cx="280" cy="272" rx="14" ry="20" fill="#6b7c5e" opacity="0.5"/>
+            <!-- Lamp -->
+            <path d="M155 30 L155 100" stroke="#2c1a0e" stroke-width="2"/>
+            <ellipse cx="155" cy="108" rx="24" ry="10" fill="#c9a84c" opacity="0.8"/>
+            <ellipse cx="155" cy="108" rx="24" ry="10" fill="none" stroke="#2c1a0e" stroke-width="1.5"/>
+            <ellipse cx="155" cy="108" rx="10" ry="4" fill="#f5f0e8" opacity="0.7"/>
+          </svg>
+        </div>
+      </div>
+      <div class="about-quote">
+        <blockquote>"Un livre ouvert, un café chaud — c'est tout ce dont l'âme a besoin."</blockquote>
+        <cite>— Marie L., fondatrice</cite>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="menu-section" id="menu">
+  <div class="menu-header reveal">
+    <div>
+      <div class="section-label">La carte</div>
+      <h2>Ce que nous <em>préparons</em></h2>
+    </div>
+    <div class="menu-tabs">
+      <button class="tab active" onclick="filterMenu('cafes',this)">Cafés</button>
+      <button class="tab" onclick="filterMenu('thes',this)">Thés</button>
+      <button class="tab" onclick="filterMenu('douceurs',this)">Douceurs</button>
+    </div>
+  </div>
+
+  <div class="menu-grid" id="menu-grid">
+    <!-- Cafés -->
+    <div class="menu-item" data-cat="cafes">
+      <div><div class="menu-item-name">Espresso</div><div class="menu-item-desc">Origine Yirgacheffe · Éthiopie</div></div>
+      <div class="menu-item-price">2,80 €</div>
+    </div>
+    <div class="menu-item" data-cat="cafes">
+      <div><div class="menu-item-name">Flat White</div><div class="menu-item-desc">Mousse de lait soyeuse, double shot</div></div>
+      <div class="menu-item-price">4,20 €</div>
+    </div>
+    <div class="menu-item" data-cat="cafes">
+      <div><div class="menu-item-name">Cold Brew</div><div class="menu-item-desc">Infusion 18h, servi sur glaçons</div></div>
+      <div class="menu-item-price">4,50 €</div>
+    </div>
+    <div class="menu-item" data-cat="cafes">
+      <div><div class="menu-item-name">Latte Miel</div><div class="menu-item-desc">Miel du Morvan, lait d'avoine</div></div>
+      <div class="menu-item-price">4,80 €</div>
+    </div>
+    <div class="menu-item" data-cat="cafes">
+      <div><div class="menu-item-name">Ristretto</div><div class="menu-item-desc">Très court, très intense</div></div>
+      <div class="menu-item-price">2,60 €</div>
+    </div>
+    <div class="menu-item" data-cat="cafes">
+      <div><div class="menu-item-name">Cappuccino</div><div class="menu-item-desc">L'équilibre parfait</div></div>
+      <div class="menu-item-price">3,90 €</div>
+    </div>
+    <!-- Thés -->
+    <div class="menu-item" data-cat="thes" style="display:none">
+      <div><div class="menu-item-name">Earl Grey Impérial</div><div class="menu-item-desc">Bergamote & notes fleuries</div></div>
+      <div class="menu-item-price">3,50 €</div>
+    </div>
+    <div class="menu-item" data-cat="thes" style="display:none">
+      <div><div class="menu-item-name">Gyokuro</div><div class="menu-item-desc">Thé vert japonais d'exception</div></div>
+      <div class="menu-item-price">5,20 €</div>
+    </div>
+    <div class="menu-item" data-cat="thes" style="display:none">
+      <div><div class="menu-item-name">Darjeeling FTGFOP</div><div class="menu-item-desc">Premier flush, Inde</div></div>
+      <div class="menu-item-price">4,80 €</div>
+    </div>
+    <div class="menu-item" data-cat="thes" style="display:none">
+      <div><div class="menu-item-name">Rooibos Vanille</div><div class="menu-item-desc">Sans théine, douceur naturelle</div></div>
+      <div class="menu-item-price">3,20 €</div>
+    </div>
+    <div class="menu-item" data-cat="thes" style="display:none">
+      <div><div class="menu-item-name">Matcha Cérémonie</div><div class="menu-item-desc">Préparé à la façon japonaise</div></div>
+      <div class="menu-item-price">5,80 €</div>
+    </div>
+    <div class="menu-item" data-cat="thes" style="display:none">
+      <div><div class="menu-item-name">Chaï Maison</div><div class="menu-item-desc">Épices torréfiées, lait vapeur</div></div>
+      <div class="menu-item-price">4,20 €</div>
+    </div>
+    <!-- Douceurs -->
+    <div class="menu-item" data-cat="douceurs" style="display:none">
+      <div><div class="menu-item-name">Tarte Citron</div><div class="menu-item-desc">Meringue légère, pâte sablée</div></div>
+      <div class="menu-item-price">5,50 €</div>
+    </div>
+    <div class="menu-item" data-cat="douceurs" style="display:none">
+      <div><div class="menu-item-name">Financier Amandes</div><div class="menu-item-desc">Beurre noisette, amande brute</div></div>
+      <div class="menu-item-price">2,80 €</div>
+    </div>
+    <div class="menu-item" data-cat="douceurs" style="display:none">
+      <div><div class="menu-item-name">Brownie Noisettte</div><div class="menu-item-desc">Chocolat 72%, pralinée maison</div></div>
+      <div class="menu-item-price">4,20 €</div>
+    </div>
+    <div class="menu-item" data-cat="douceurs" style="display:none">
+      <div><div class="menu-item-name">Kouign-Amann</div><div class="menu-item-desc">Caramélisé, croustillant, irrésistible</div></div>
+      <div class="menu-item-price">4,50 €</div>
+    </div>
+    <div class="menu-item" data-cat="douceurs" style="display:none">
+      <div><div class="menu-item-name">Cheesecake Basque</div><div class="menu-item-desc">Cœur coulant, brûlé en surface</div></div>
+      <div class="menu-item-price">6,20 €</div>
+    </div>
+    <div class="menu-item" data-cat="douceurs" style="display:none">
+      <div><div class="menu-item-name">Scone Raisins</div><div class="menu-item-desc">Clotted cream & confiture maison</div></div>
+      <div class="menu-item-price">4,80 €</div>
+    </div>
+  </div>
+</section>
+
+<!-- EVENTS -->
+<section class="events-section" id="events">
+  <div class="reveal">
+    <div class="section-label">Agenda</div>
+    <h2 style="font-size:clamp(2.5rem,4vw,4rem);font-weight:300;color:var(--espresso)">Ce qui nous <em style="color:var(--caramel)">rassemble</em></h2>
+  </div>
+
+  <div class="events-grid">
+    <div class="event-card reveal" style="transition-delay:0.1s">
+      <div class="event-date">Vendredi 4 Avril · 19h30</div>
+      <div class="event-title">Rencontre avec Camille Brunel</div>
+      <div class="event-desc">L'autrice de "La forêt des heures" nous présente son nouveau roman et signe des dédicaces.</div>
+      <span class="event-tag tag-lecture">Lecture</span>
+    </div>
+    <div class="event-card reveal" style="transition-delay:0.2s">
+      <div class="event-date">Samedi 12 Avril · 15h00</div>
+      <div class="event-title">Atelier Latte Art</div>
+      <div class="event-desc">Nos baristas vous transmettent les secrets du dessin sur mousse. Niveau débutant, places limitées.</div>
+      <span class="event-tag tag-atelier">Atelier</span>
+    </div>
+    <div class="event-card reveal" style="transition-delay:0.3s">
+      <div class="event-date">Mercredi 16 Avril · 20h00</div>
+      <div class="event-title">Jazz & Littérature</div>
+      <div class="event-desc">Soirée mensuelle : trio de jazz en live pendant que nos libraires lisent des extraits choisis.</div>
+      <span class="event-tag tag-musique">Musique</span>
+    </div>
+    <div class="event-card reveal" style="transition-delay:0.1s">
+      <div class="event-date">Dimanche 20 Avril · 11h00</div>
+      <div class="event-title">Club de Lecture #48</div>
+      <div class="event-desc">Ce mois-ci : "Les Possédés" de Dostoïevski. Café offert aux membres du club.</div>
+      <span class="event-tag tag-lecture">Lecture</span>
+    </div>
+    <div class="event-card reveal" style="transition-delay:0.2s">
+      <div class="event-date">Jeudi 24 Avril · 18h30</div>
+      <div class="event-title">Dégustation Café Éthiopien</div>
+      <div class="event-desc">Explorez trois terroirs différents avec notre torréfactrice. 12 participants maximum.</div>
+      <span class="event-tag tag-atelier">Atelier</span>
+    </div>
+    <div class="event-card reveal" style="transition-delay:0.3s">
+      <div class="event-date">Vendredi 2 Mai · 19h00</div>
+      <div class="event-title">Nuit de la Poésie</div>
+      <div class="event-desc">Une soirée ouverte : venez lire vos poèmes, ceux des autres, ou simplement écouter.</div>
+      <span class="event-tag tag-musique">Poésie</span>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter">
+  <div class="newsletter-text reveal">
+    <h2>Restez dans le <em>chapitre</em></h2>
+    <p>Recevez notre sélection mensuelle : les nouvelles arrivées en librairie, le café du moment, et nos événements en avant-première.</p>
+  </div>
+  <div class="newsletter-form reveal" style="transition-delay:0.2s">
+    <input class="newsletter-input" type="text" placeholder="Votre prénom" />
+    <input class="newsletter-input" type="email" placeholder="Votre adresse e-mail" />
+    <button class="newsletter-submit">S'abonner →</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <h3>Le <span>Chapitre</span></h3>
+    <p>Café de spécialité & librairie indépendante<br>au cœur du Marais depuis 2011.</p>
+  </div>
+  <div class="footer-col">
+    <h4>Navigation</h4>
+    <ul>
+      <li><a href="#about">Notre histoire</a></li>
+      <li><a href="#menu">La carte</a></li>
+      <li><a href="#events">Événements</a></li>
+      <li><a href="#">Presse</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Horaires</h4>
+    <ul>
+      <li><a href="#">Lun–Ven · 8h–21h</a></li>
+      <li><a href="#">Sam · 9h–22h</a></li>
+      <li><a href="#">Dim · 10h–20h</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Nous trouver</h4>
+    <ul>
+      <li><a href="#">12 Rue des Archives</a></li>
+      <li><a href="#">75003 Paris</a></li>
+      <li><a href="#">Métro Rambuteau</a></li>
+      <li><a href="#">+33 1 42 71 XX XX</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <p>© 2025 Le Chapitre · Café & Librairie · Paris</p>
+  <p>Fait avec ☕ & amour littéraire</p>
+</div>
+
+<script>
+  // Menu filter
+  function filterMenu(cat, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.menu-item').forEach(item => {
+      item.style.display = item.dataset.cat === cat ? 'flex' : 'none';
+    });
+  }
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => observer.observe(el));
+
+  // Nav scroll shadow
+  window.addEventListener('scroll', () => {
+    document.querySelector('nav').style.boxShadow =
+      window.scrollY > 20 ? '0 4px 30px rgba(26,22,16,0.08)' : 'none';
+  });
+</script>
+</body>
+</html>
